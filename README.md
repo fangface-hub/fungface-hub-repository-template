@@ -41,8 +41,14 @@ VS Code は `.vscode/settings.json` を読み込み、`.venv` の Python と `te
 
 wheel のみをビルドするコマンドは以下です。
 
-```sh
+```bash
 bash scripts/build-wheel.sh
+```
+
+Windows では PowerShell から実行します。
+
+```powershell
+./scripts/windows/build-wheel.ps1
 ```
 
 TestPyPI へ公開する場合は TestPyPI の API token を環境変数として渡します。PyPI 公開は引数を明示して実行します。
