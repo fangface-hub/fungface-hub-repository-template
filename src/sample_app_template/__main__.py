@@ -1,4 +1,4 @@
-from sample_app_template import greeting
+from sample_app_template.app import greeting
 
 
 def main() -> None:

@@ -9,9 +9,9 @@ Python アプリケーション向けのテンプレートです。`uv` によ�
 .vscode/                 VS Code の Python / pytest 設定
 packaging/msix/          MSIX マニフェスト
 scripts/                 ローカルと Actions で共用するコマンド
-src/sample_app_template/ Python パッケージ
+src/sample_app_template/ Python パッケージ（処理は app.py）
 tests/                   pytest テスト
-pyproject.toml            プロジェクト設定、依存グループ、wheel 設定
+pyproject.toml            プロジェクト設定、バージョン、依存グループ、wheel 設定
 uv.lock                   ロックファイル
 ```
 
@@ -25,7 +25,7 @@ bash scripts/test.sh
 bash scripts/build-wheel.sh
 ```
 
-依存関係を変更したら `uv lock` を実行して `uv.lock` を更新し、`uv sync --locked` で再現性を確認します。バージョンは `src/sample_app_template/__init__.py` の `__version__` が wheel の唯一のソースです。リリースでは次のスクリプトで major / minor / patch を更新してください。スクリプトはアプリのバージョンに加えて MSIX マニフェストと出力名も更新します。
+依存関係を変更したら `uv lock` を実行して `uv.lock` を更新し、`uv sync --locked` で再現性を確認します。バージョンは `pyproject.toml` の `[project].version` が唯一のソースです。リリースでは次のスクリプトで major / minor / patch を更新してください。スクリプトはアプリのバージョンに加えて MSIX マニフェストと出力名も更新します。
 
 ```powershell
 ./scripts/windows/bump_major.ps1

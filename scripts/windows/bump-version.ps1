@@ -6,21 +6,21 @@ param(
 
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path
-$versionPath = Join-Path $root "src/sample_app_template/__init__.py"
+$projectPath = Join-Path $root "pyproject.toml"
 $manifestPath = Join-Path $root "packaging/msix/AppxManifest.xml"
 $buildPath = Join-Path $root "scripts/windows/build-msix.ps1"
 $workflowPath = Join-Path $root ".github/workflows/windows-msix.yml"
-$versionContent = Get-Content -LiteralPath $versionPath -Raw -Encoding UTF8
+$projectContent = Get-Content -LiteralPath $projectPath -Raw -Encoding UTF8
 $manifestContent = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8
 $buildContent = Get-Content -LiteralPath $buildPath -Raw -Encoding UTF8
 $workflowContent = Get-Content -LiteralPath $workflowPath -Raw -Encoding UTF8
 
 $versionMatch = [regex]::Match(
-    $versionContent,
-    '(?m)^__version__\s*=\s*"(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)"\s*$'
+    $projectContent,
+    '(?m)^version\s*=\s*"(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)"\s*$'
 )
 if (-not $versionMatch.Success) {
-    throw "Cannot read __version__ from $versionPath."
+    throw "Cannot read project version from $projectPath."
 }
 
 $major = [int]$versionMatch.Groups["major"].Value
@@ -61,12 +61,12 @@ function Replace-ExactlyOnce {
     return [regex]::Replace($Content, $Pattern, $Replacement)
 }
 
-$versionPattern = '(?m)^__version__\s*=\s*"' + [regex]::Escape($oldVersion) + '"\s*$'
-$versionContent = Replace-ExactlyOnce `
-    -Content $versionContent `
+$versionPattern = '(?m)^version\s*=\s*"' + [regex]::Escape($oldVersion) + '"\s*$'
+$projectContent = Replace-ExactlyOnce `
+    -Content $projectContent `
     -Pattern $versionPattern `
-    -Replacement "__version__ = `"$newVersion`"" `
-    -Path $versionPath
+    -Replacement "version = `"$newVersion`"" `
+    -Path $projectPath
 $manifestPattern = 'Version="' + [regex]::Escape($oldMsixVersion) + '"'
 $manifestContent = Replace-ExactlyOnce `
     -Content $manifestContent `
@@ -87,7 +87,7 @@ $workflowContent = Replace-ExactlyOnce `
     -Path $workflowPath
 
 $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
-[System.IO.File]::WriteAllText($versionPath, $versionContent, $utf8NoBom)
+[System.IO.File]::WriteAllText($projectPath, $projectContent, $utf8NoBom)
 [System.IO.File]::WriteAllText($manifestPath, $manifestContent, $utf8NoBom)
 [System.IO.File]::WriteAllText($buildPath, $buildContent, $utf8NoBom)
 [System.IO.File]::WriteAllText($workflowPath, $workflowContent, $utf8NoBom)
