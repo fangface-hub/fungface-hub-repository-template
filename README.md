@@ -7,7 +7,7 @@ Python アプリケーション向けのテンプレートです。`uv` によ�
 ```text
 .github/workflows/       CI、公開、Windows MSIX のワークフロー
 .vscode/                 VS Code の Python / pytest 設定
-packaging/msix/          MSIX マニフェスト
+packaging/msix/          MSIX マニフェストと固定 PNG アイコン
 scripts/                 ローカルと Actions で共用するコマンド
 src/sample_app_template/ Python パッケージ（処理は app.py）
 tests/                   pytest テスト
@@ -110,3 +110,10 @@ $env:SIGNING_CERTIFICATE_PASSWORD = "<PFX password>"
 署名スクリプトは PFX を現在のユーザーの証明書ストアへ一時インポートし、証明書の Publisher が MSIX マニフェストと一致することを確認してから署名します。署名と検証の後、証明書はストアから削除されます。自己署名証明書はローカル検証専用で、一般ユーザーへの配布には信頼されたコード署名証明書を使用してください。`windows-msix` GitHub Environment の secrets に `SIGNING_CERTIFICATE_BASE64` と `SIGNING_CERTIFICATE_PASSWORD` を設定し、`Build Windows MSIX` を `sign` 有効で手動起動すると、PFX を一時ファイルに復元して署名します。署名済みまたは未署名の MSIX は Actions artifact `sample-app-msix` として保存され、ローカルでは `dist/` に出力されます。
 
 パッケージ ID、Publisher、表示名、アイコン、バージョンはサンプルです。実際の署名証明書の Publisher と MSIX マニフェストの `Publisher` を一致させ、配布前にすべてのダミー値およびプレースホルダー画像を変更してください。
+
+MSIX アイコンは `packaging/msix/Assets/` の固定 PNG です。配布用の画像へ差し替える場合は、各ファイル名と次の寸法を維持してください。
+
+- `StoreLogo.png`: 50 x 50
+- `Square44x44Logo.png`: 44 x 44
+- `Square150x150Logo.png`: 150 x 150
+- `Wide310x150Logo.png`: 310 x 150
