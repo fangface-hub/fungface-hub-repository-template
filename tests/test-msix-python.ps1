@@ -20,3 +20,4 @@ catch {
 if ($accepted -ne $ExpectSupported.IsPresent) {
     throw "Unexpected MSIX Python compatibility result for $Python."
 }
+$global:LASTEXITCODE = 0
