@@ -10,15 +10,36 @@ $workRoot = Join-Path $distRoot "msix-work"
 $nuitkaRoot = Join-Path $workRoot "nuitka"
 $stageRoot = Join-Path $workRoot "package"
 $msixPath = Join-Path $distRoot "SampleApp_0.1.0.0_x64.msix"
+$venvPython = Join-Path $repoRoot ".venv-msix/Scripts/python.exe"
+if (-not (Test-Path -LiteralPath $venvPython -PathType Leaf)) {
+    throw "MSIX Python environment not found. Run install-nuitka.ps1 first."
+}
+& $venvPython -c "import sys, sysconfig; sys.exit(0 if sys.implementation.name == 'cpython' and sys.version_info[:2] == (3, 14) and sysconfig.get_platform() == 'win-amd64' else 1)"
+if ($LASTEXITCODE -ne 0) {
+    throw "MSIX Python environment must use 64-bit Python 3.14. Run install-nuitka.ps1 again."
+}
+$cacheRoot = & $venvPython -c "from nuitka.utils.Download import getDownloadCacheDir; print(getDownloadCacheDir())"
+if ($LASTEXITCODE -ne 0) {
+    throw "Nuitka is not installed. Run install-nuitka.ps1 first."
+}
+$dependsDir = Join-Path $cacheRoot "depends/x86_64"
+if (-not (Test-Path (Join-Path $dependsDir "depends22_x64.zip") -PathType Leaf) -and
+    -not (Test-Path (Join-Path $dependsDir "depends.exe") -PathType Leaf)) {
+    throw "Dependency Walker is missing from the Nuitka cache. Run install-nuitka.ps1 first."
+}
 
 New-Item -ItemType Directory -Force -Path $distRoot | Out-Null
 Remove-Item $workRoot -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $nuitkaRoot, $stageRoot | Out-Null
 
 Push-Location $repoRoot
+$previousPythonPath = $env:PYTHONPATH
 try {
-    & uv run --with "nuitka==2.6.8" python -m nuitka `
+    $env:PYTHONPATH = "$(Join-Path $repoRoot 'src');$previousPythonPath"
+    & $venvPython -m nuitka `
         --onefile `
+        --msvc=latest `
+        --disable-ccache `
         --output-dir="$nuitkaRoot" `
         --output-filename=SampleApp.exe `
         (Join-Path $repoRoot "src/sample_app_template/__main__.py")
@@ -27,6 +48,7 @@ try {
     }
 }
 finally {
+    $env:PYTHONPATH = $previousPythonPath
     Pop-Location
 }
 

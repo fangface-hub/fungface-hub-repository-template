@@ -25,7 +25,15 @@ bash scripts/test.sh
 bash scripts/build-wheel.sh
 ```
 
-依存関係を変更したら `uv lock` を実行して `uv.lock` を更新し、`uv sync --locked` で再現性を確認します。バージョンは `src/sample_app_template/__init__.py` の `__version__` が wheel の唯一のソースです。リリースではここを更新してから `uv lock` とテストを実行してください。MSIX の `Version` および出力名は `packaging/msix/AppxManifest.xml` と `scripts/windows/build-msix.ps1` にある `0.1.0.0` も更新します。
+依存関係を変更したら `uv lock` を実行して `uv.lock` を更新し、`uv sync --locked` で再現性を確認します。バージョンは `src/sample_app_template/__init__.py` の `__version__` が wheel の唯一のソースです。リリースでは次のスクリプトで major / minor / patch を更新してください。スクリプトはアプリのバージョンに加えて MSIX マニフェストと出力名も更新します。
+
+```powershell
+./scripts/windows/bump_major.ps1
+./scripts/windows/bump_minor.ps1
+./scripts/windows/bump_patch.ps1
+```
+
+major の更新は minor と patch を、minor の更新は patch を 0 に戻します。バージョン更新後はテストを実行してください。
 
 VS Code は `.vscode/settings.json` を読み込み、`.venv` の Python と `tests/` の pytest を使います。
 
@@ -50,19 +58,30 @@ bash scripts/publish.sh pypi
 
 ## Windows MSIX と署名
 
-Windows と PowerShell 7、Python、uv が必要です。MSIX 用ツールが未導入の場合は、Microsoft Windows SDK のインストーラーをダウンロードし、Appx Packaging Tools と Signing Tools をインストールします。ダウンロード URL はスクリプトの `-InstallerUrl` で差し替え可能です。
+MSIX のビルドには Windows x64、PowerShell 7、64-bit CPython 3.14（pip を含む）、Visual Studio 2022 または Build Tools 2022 の MSVC C++ コンパイラーが必要です。MSIX 専用の `.venv-msix` には Python 3.14 と Nuitka 4.4.4 を使います。Python、PowerShell、MSVC 自体は事前に用意してください。MSVC のオフライン導入には Visual Studio Build Tools のオフラインレイアウトが必要です。
+
+まず、対象と同じ Windows x64 / Python 3.14 環境で、インターネットに接続して資材を取得します。Windows SDK の完全なオフラインレイアウト、Dependency Walker、Nuitka とアプリケーションおよびその依存パッケージの wheel が `downloads/msix/` に保存されます。SDK の取得には時間とディスク容量が必要です。
+
+```powershell
+./scripts/windows/download-packaging-tools.ps1
+```
+
+次に `downloads/msix/` をディレクトリ構造ごとオフライン環境の同じ場所にコピーし、管理者権限の PowerShell で SDK をインストールします。その後、ビルドを行うユーザーで Nuitka をインストールし、ビルドします。各スクリプトの `-DownloadRoot` で保存先を変更できます。SDK のダウンロード URL は取得スクリプトの `-InstallerUrl` で変更できます。
 
 ```powershell
 ./scripts/windows/install-packaging-tools.ps1
+./scripts/windows/install-nuitka.ps1
 ./scripts/windows/build-msix.ps1
 ```
+
+既定では `py -3.14-64` を使います。Python ランチャーを使わない場合、取得時と導入時に `-Python "C:\path\to\python.exe"` を指定してください。オフライン導入ではローカル wheel のみを使用し、ビルドでは MSVC と取得済み Dependency Walker を使います。旧バージョンの資材や仮想環境を使用している場合、またはプロジェクトや依存関係を変更した場合は、新しい空の `-DownloadRoot` に資材を取得し直してから導入してください。取得済み wheel との混在を防ぐため、空でない wheel ディレクトリには取得できません。wheel の依存関係は取得時に解決され、`uv.lock` に固定された開発環境とは別です。
 
 MSIX を署名せずに作る場合はここまでで完了です。署名する場合は、証明書プロバイダーから取得した PFX をローカルに安全に保存し、パスワードを環境変数に設定して署名スクリプトを実行します。秘密鍵や PFX をリポジトリへコミットしないでください。
 
 ```powershell
 $env:SIGNING_CERTIFICATE_PASSWORD = "<PFX password>"
 ./scripts/windows/sign-msix.ps1 `
-  -MsixPath "dist/SampleApp_0.1.0.0_x64.msix" `
+  -MsixPath "dist/SampleApp_<version>_x64.msix" `
   -CertificatePath "C:\secure\sample-signing.pfx"
 ```
 
