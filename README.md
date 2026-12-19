@@ -50,7 +50,7 @@ bash scripts/publish.sh pypi
 
 ## Windows MSIX と署名
 
-MSIX のビルドには Windows x64、PowerShell 7、64-bit CPython 3.13（pip を含む）、Visual Studio または Build Tools の MSVC C++ コンパイラーが必要です。Nuitka 2.6.8 は Python 3.14 に対応していないため、MSIX 専用の `.venv-msix` に Python 3.13 を使います。Python、PowerShell、MSVC 自体は事前に用意してください。MSVC のオフライン導入には Visual Studio Build Tools のオフラインレイアウトが必要です。
+MSIX のビルドには Windows x64、PowerShell 7、64-bit CPython 3.13（pip を含む）、Visual Studio 2022 または Build Tools 2022 の MSVC C++ コンパイラーが必要です。Nuitka 2.6.8 は Python 3.14 に対応していないため、MSIX 専用の `.venv-msix` に Python 3.13 を使います。Python、PowerShell、MSVC 自体は事前に用意してください。MSVC のオフライン導入には Visual Studio Build Tools のオフラインレイアウトが必要です。
 
 まず、対象と同じ Windows x64 / Python 3.13 環境で、インターネットに接続して資材を取得します。Windows SDK の完全なオフラインレイアウト、Dependency Walker、Nuitka とアプリケーションおよびその依存パッケージの wheel が `downloads/msix/` に保存されます。SDK の取得には時間とディスク容量が必要です。
 
