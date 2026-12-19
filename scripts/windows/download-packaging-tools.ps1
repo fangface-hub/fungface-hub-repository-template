@@ -10,6 +10,7 @@ if (-not $IsWindows) {
 }
 
 . (Join-Path $PSScriptRoot "msix-python.ps1")
+# Select the 64-bit Python 3.14 launcher arguments and verify compatibility.
 $pythonArguments = @(Get-MsixPythonArguments $Python)
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path
 New-Item -ItemType Directory -Force -Path $DownloadRoot | Out-Null

@@ -9,6 +9,7 @@ if (-not $IsWindows) {
 }
 
 . (Join-Path $PSScriptRoot "msix-python.ps1")
+# Reuse the shared MSIX Python check before creating the offline environment.
 $pythonArguments = @(Get-MsixPythonArguments $Python)
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path
 $wheelDir = Join-Path $DownloadRoot "wheels"
