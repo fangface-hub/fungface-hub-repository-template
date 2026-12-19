@@ -37,6 +37,18 @@ major の更新は minor と patch を、minor の更新は patch を 0 に戻�
 
 VS Code は `.vscode/settings.json` を読み込み、`.venv` の Python と `tests/` の pytest を使います。新しい統合ターミナルでは `.venv` が自動で有効になり、実行とデバッグは Run and Debug から `Python: Run sample_app_template` を選択します。事前に `uv sync --group dev` を実行してください。
 
+## パッケージの使い方
+
+`greeting` はパッケージ直下から import できます。
+
+```python
+from sample_app_template import greeting
+
+print(greeting())
+```
+
+`greeting()` は `"Hello from sample-app-template!"` を返します。アプリケーションとして実行する場合は `python -m sample_app_template` を使います。
+
 ## wheel のビルドと公開
 
 wheel のみをビルドするコマンドは以下です。

@@ -3,7 +3,7 @@ from pathlib import Path
 import struct
 import tomllib
 
-from sample_app_template.app import greeting
+from sample_app_template import greeting
 
 
 def test_greeting() -> None:
