@@ -56,29 +56,17 @@ Copy-Item (Join-Path $nuitkaRoot "SampleApp.exe") $stageRoot
 Copy-Item (Join-Path $repoRoot "packaging/msix/AppxManifest.xml") $stageRoot
 $assetsRoot = Join-Path $stageRoot "Assets"
 New-Item -ItemType Directory -Force -Path $assetsRoot | Out-Null
-
-Add-Type -AssemblyName System.Drawing
 foreach ($asset in @(
-    @{ Name = "StoreLogo.png"; Size = 50 },
-    @{ Name = "Square44x44Logo.png"; Size = 44 },
-    @{ Name = "Square150x150Logo.png"; Size = 150 },
-    @{ Name = "Wide310x150Logo.png"; Width = 310; Height = 150 }
+    "StoreLogo.png",
+    "Square44x44Logo.png",
+    "Square150x150Logo.png",
+    "Wide310x150Logo.png"
 )) {
-    $width = if ($asset.Width) { $asset.Width } else { $asset.Size }
-    $height = if ($asset.Height) { $asset.Height } else { $asset.Size }
-    $bitmap = [System.Drawing.Bitmap]::new($width, $height)
-    $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
-    try {
-        $graphics.Clear([System.Drawing.Color]::FromArgb(0, 120, 212))
-        $bitmap.Save(
-            (Join-Path $assetsRoot $asset.Name),
-            [System.Drawing.Imaging.ImageFormat]::Png
-        )
+    $source = Join-Path $repoRoot "packaging/msix/Assets/$asset"
+    if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
+        throw "MSIX asset not found: $source"
     }
-    finally {
-        $graphics.Dispose()
-        $bitmap.Dispose()
-    }
+    Copy-Item -LiteralPath $source $assetsRoot
 }
 
 $makeAppx = Get-ChildItem `
