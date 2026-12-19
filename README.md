@@ -25,7 +25,15 @@ bash scripts/test.sh
 bash scripts/build-wheel.sh
 ```
 
-依存関係を変更したら `uv lock` を実行して `uv.lock` を更新し、`uv sync --locked` で再現性を確認します。バージョンは `src/sample_app_template/__init__.py` の `__version__` が wheel の唯一のソースです。リリースではここを更新してから `uv lock` とテストを実行してください。MSIX の `Version` および出力名は `packaging/msix/AppxManifest.xml` と `scripts/windows/build-msix.ps1` にある `0.1.0.0` も更新します。
+依存関係を変更したら `uv lock` を実行して `uv.lock` を更新し、`uv sync --locked` で再現性を確認します。バージョンは `src/sample_app_template/__init__.py` の `__version__` が wheel の唯一のソースです。リリースでは次のスクリプトで major / minor / patch を更新してください。スクリプトはアプリのバージョンに加えて MSIX マニフェストと出力名も更新します。
+
+```powershell
+./scripts/windows/bump_major.ps1
+./scripts/windows/bump_minor.ps1
+./scripts/windows/bump_patch.ps1
+```
+
+major の更新は minor と patch を、minor の更新は patch を 0 に戻します。バージョン更新後はテストを実行してください。
 
 VS Code は `.vscode/settings.json` を読み込み、`.venv` の Python と `tests/` の pytest を使います。
 
@@ -73,7 +81,7 @@ MSIX を署名せずに作る場合はここまでで完了です。署名する
 ```powershell
 $env:SIGNING_CERTIFICATE_PASSWORD = "<PFX password>"
 ./scripts/windows/sign-msix.ps1 `
-  -MsixPath "dist/SampleApp_0.1.0.0_x64.msix" `
+  -MsixPath "dist/SampleApp_<version>_x64.msix" `
   -CertificatePath "C:\secure\sample-signing.pfx"
 ```
 
