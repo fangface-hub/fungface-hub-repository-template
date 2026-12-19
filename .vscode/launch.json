@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Python: Run sample_app_template",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "sample_app_template",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}
