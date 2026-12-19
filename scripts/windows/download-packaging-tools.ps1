@@ -44,7 +44,7 @@ Invoke-WebRequest -Uri "https://dependencywalker.com/depends22_x64.zip" `
     -OutFile (Join-Path $DownloadRoot "depends22_x64.zip")
 
 & $Python @pythonArguments -m pip wheel --wheel-dir $wheelDir `
-    "nuitka==2.6.8" "zstandard==0.23.0" $repoRoot
+    "nuitka==4.4.4" "zstandard==0.26.0" "pefile==2024.8.26" $repoRoot
 if ($LASTEXITCODE -ne 0) {
     throw "Python wheel download/build failed with exit code $LASTEXITCODE."
 }

@@ -25,7 +25,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 $venvPython = Join-Path $venv "Scripts/python.exe"
 & $venvPython -m pip install --no-index --find-links $wheelDir --upgrade --force-reinstall `
-    "nuitka==2.6.8" "zstandard==0.23.0" "sample-app-template"
+    "nuitka==4.4.4" "zstandard==0.26.0" "pefile==2024.8.26" "sample-app-template"
 if ($LASTEXITCODE -ne 0) {
     throw "Offline Python package installation failed with exit code $LASTEXITCODE."
 }

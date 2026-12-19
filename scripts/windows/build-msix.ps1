@@ -14,9 +14,9 @@ $venvPython = Join-Path $repoRoot ".venv-msix/Scripts/python.exe"
 if (-not (Test-Path -LiteralPath $venvPython -PathType Leaf)) {
     throw "MSIX Python environment not found. Run install-nuitka.ps1 first."
 }
-& $venvPython -c "import sys, sysconfig; sys.exit(0 if sys.implementation.name == 'cpython' and sys.version_info[:2] == (3, 13) and sysconfig.get_platform() == 'win-amd64' else 1)"
+& $venvPython -c "import sys, sysconfig; sys.exit(0 if sys.implementation.name == 'cpython' and sys.version_info[:2] == (3, 14) and sysconfig.get_platform() == 'win-amd64' else 1)"
 if ($LASTEXITCODE -ne 0) {
-    throw "MSIX Python environment must use 64-bit Python 3.13. Run install-nuitka.ps1 again."
+    throw "MSIX Python environment must use 64-bit Python 3.14. Run install-nuitka.ps1 again."
 }
 $cacheRoot = & $venvPython -c "from nuitka.utils.Download import getDownloadCacheDir; print(getDownloadCacheDir())"
 if ($LASTEXITCODE -ne 0) {

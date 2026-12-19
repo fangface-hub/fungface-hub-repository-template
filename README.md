@@ -50,9 +50,9 @@ bash scripts/publish.sh pypi
 
 ## Windows MSIX と署名
 
-MSIX のビルドには Windows x64、PowerShell 7、64-bit CPython 3.13（pip を含む）、Visual Studio 2022 または Build Tools 2022 の MSVC C++ コンパイラーが必要です。Nuitka 2.6.8 は Python 3.14 に対応していないため、MSIX 専用の `.venv-msix` に Python 3.13 を使います。Python、PowerShell、MSVC 自体は事前に用意してください。MSVC のオフライン導入には Visual Studio Build Tools のオフラインレイアウトが必要です。
+MSIX のビルドには Windows x64、PowerShell 7、64-bit CPython 3.14（pip を含む）、Visual Studio 2022 または Build Tools 2022 の MSVC C++ コンパイラーが必要です。MSIX 専用の `.venv-msix` には Python 3.14 と Nuitka 4.4.4 を使います。Python、PowerShell、MSVC 自体は事前に用意してください。MSVC のオフライン導入には Visual Studio Build Tools のオフラインレイアウトが必要です。
 
-まず、対象と同じ Windows x64 / Python 3.13 環境で、インターネットに接続して資材を取得します。Windows SDK の完全なオフラインレイアウト、Dependency Walker、Nuitka とアプリケーションおよびその依存パッケージの wheel が `downloads/msix/` に保存されます。SDK の取得には時間とディスク容量が必要です。
+まず、対象と同じ Windows x64 / Python 3.14 環境で、インターネットに接続して資材を取得します。Windows SDK の完全なオフラインレイアウト、Dependency Walker、Nuitka とアプリケーションおよびその依存パッケージの wheel が `downloads/msix/` に保存されます。SDK の取得には時間とディスク容量が必要です。
 
 ```powershell
 ./scripts/windows/download-packaging-tools.ps1
@@ -66,7 +66,7 @@ MSIX のビルドには Windows x64、PowerShell 7、64-bit CPython 3.13（pip �
 ./scripts/windows/build-msix.ps1
 ```
 
-既定では `py -3.13-64` を使います。Python ランチャーを使わない場合、取得時と導入時に `-Python "C:\path\to\python.exe"` を指定してください。オフライン導入ではローカル wheel のみを使用し、ビルドでは MSVC と取得済み Dependency Walker を使います。プロジェクトや依存関係を変更した場合は、新しい空の `-DownloadRoot` に資材を取得し直してから導入してください。取得済み wheel との混在を防ぐため、空でない wheel ディレクトリには取得できません。wheel の依存関係は取得時に解決され、`uv.lock` に固定された開発環境とは別です。
+既定では `py -3.14-64` を使います。Python ランチャーを使わない場合、取得時と導入時に `-Python "C:\path\to\python.exe"` を指定してください。オフライン導入ではローカル wheel のみを使用し、ビルドでは MSVC と取得済み Dependency Walker を使います。旧バージョンの資材や仮想環境を使用している場合、またはプロジェクトや依存関係を変更した場合は、新しい空の `-DownloadRoot` に資材を取得し直してから導入してください。取得済み wheel との混在を防ぐため、空でない wheel ディレクトリには取得できません。wheel の依存関係は取得時に解決され、`uv.lock` に固定された開発環境とは別です。
 
 MSIX を署名せずに作る場合はここまでで完了です。署名する場合は、証明書プロバイダーから取得した PFX をローカルに安全に保存し、パスワードを環境変数に設定して署名スクリプトを実行します。秘密鍵や PFX をリポジトリへコミットしないでください。
 
