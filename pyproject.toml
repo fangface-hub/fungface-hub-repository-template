@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sample-app-template"
+dynamic = ["version"]
+description = "A starter Python application and release pipeline template."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8.3.5"]
+
+[tool.hatch.version]
+path = "src/sample_app_template/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sample_app_template"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
