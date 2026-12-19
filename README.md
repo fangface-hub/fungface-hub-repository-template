@@ -1,2 +1,71 @@
-# fungface-hub-repository-template
-fungface-hub's repository-template
+# fungface-hub repository template
+
+Python アプリケーション向けのテンプレートです。`uv` による依存関係管理、wheel のビルドと PyPI/TestPyPI 公開、Nuitka による Windows 実行ファイル作成、MSIX パッケージとコード署名の例を含みます。GitHub Actions から実行する処理は `scripts/` にまとめており、同じコマンドをローカルでも実行できます。ここにある名前、Publisher、バージョン、署名設定はすべてサンプル値です。利用時にプロジェクト固有の値へ置き換えてください。
+
+## ディレクトリ構成
+
+```text
+.github/workflows/       CI、公開、Windows MSIX のワークフロー
+.vscode/                 VS Code の Python / pytest 設定
+packaging/msix/          MSIX マニフェスト
+scripts/                 ローカルと Actions で共用するコマンド
+src/sample_app_template/ Python パッケージ
+tests/                   pytest テスト
+pyproject.toml            プロジェクト設定、依存グループ、wheel 設定
+uv.lock                   ロックファイル
+```
+
+## 開発とバージョン管理
+
+Python 3.11 以降と [uv](https://docs.astral.sh/uv/) を用意します。Linux/macOS では `scripts/` のシェルスクリプトを、Windows では PowerShell スクリプトを実行してください。
+
+```sh
+uv sync --group dev
+bash scripts/test.sh
+bash scripts/build-wheel.sh
+```
+
+依存関係を変更したら `uv lock` を実行して `uv.lock` を更新し、`uv sync --locked` で再現性を確認します。バージョンは `src/sample_app_template/__init__.py` の `__version__` が wheel の唯一のソースです。リリースではここを更新してから `uv lock` とテストを実行してください。MSIX の `Version` および出力名は `packaging/msix/AppxManifest.xml` と `scripts/windows/build-msix.ps1` にある `0.1.0.0` も更新します。
+
+VS Code は `.vscode/settings.json` を読み込み、`.venv` の Python と `tests/` の pytest を使います。
+
+## wheel のビルドと公開
+
+wheel のみをビルドするコマンドは以下です。
+
+```sh
+bash scripts/build-wheel.sh
+```
+
+TestPyPI へ公開する場合は TestPyPI の API token を環境変数として渡します。PyPI 公開は引数を明示して実行します。
+
+```sh
+export UV_PUBLISH_TOKEN="pypi-<your-test-token>"
+bash scripts/publish.sh testpypi
+# 本番公開:
+bash scripts/publish.sh pypi
+```
+
+`scripts/publish.sh` は引数省略時に TestPyPI を選択します。Actions の `Publish Python package` は手動起動のみで、GitHub Environment の `testpypi` または `pypi` に `UV_PUBLISH_TOKEN` を登録してください。TestPyPI と PyPI にはそれぞれ別の token / environment を使い、本番環境には承認ルールを設定することを推奨します。ビルドした wheel は `dist/wheels/` に出力されます。
+
+## Windows MSIX と署名
+
+Windows と PowerShell 7、Python、uv が必要です。MSIX 用ツールが未導入の場合は、Microsoft Windows SDK のインストーラーをダウンロードし、Appx Packaging Tools と Signing Tools をインストールします。ダウンロード URL はスクリプトの `-InstallerUrl` で差し替え可能です。
+
+```powershell
+./scripts/windows/install-packaging-tools.ps1
+./scripts/windows/build-msix.ps1
+```
+
+MSIX を署名せずに作る場合はここまでで完了です。署名する場合は、証明書プロバイダーから取得した PFX をローカルに安全に保存し、パスワードを環境変数に設定して署名スクリプトを実行します。秘密鍵や PFX をリポジトリへコミットしないでください。
+
+```powershell
+$env:SIGNING_CERTIFICATE_PASSWORD = "<PFX password>"
+./scripts/windows/sign-msix.ps1 `
+  -MsixPath "dist/SampleApp_0.1.0.0_x64.msix" `
+  -CertificatePath "C:\secure\sample-signing.pfx"
+```
+
+署名スクリプトは PFX を現在のユーザーの証明書ストアへ一時インポートし、証明書の Publisher が MSIX マニフェストと一致することを確認してから署名します。署名と検証の後、証明書はストアから削除されます。自己署名証明書はローカル検証専用で、一般ユーザーへの配布には信頼されたコード署名証明書を使用してください。`windows-msix` GitHub Environment の secrets に `SIGNING_CERTIFICATE_BASE64` と `SIGNING_CERTIFICATE_PASSWORD` を設定し、`Build Windows MSIX` を `sign` 有効で手動起動すると、PFX を一時ファイルに復元して署名します。署名済みまたは未署名の MSIX は Actions artifact `sample-app-msix` として保存され、ローカルでは `dist/` に出力されます。
+
+パッケージ ID、Publisher、表示名、アイコン、バージョンはサンプルです。実際の署名証明書の Publisher と MSIX マニフェストの `Publisher` を一致させ、配布前にすべてのダミー値およびプレースホルダー画像を変更してください。
