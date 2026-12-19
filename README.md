@@ -80,6 +80,22 @@ MSIX のビルドには Windows x64、PowerShell 7、64-bit CPython 3.14（pip �
 ./scripts/windows/build-msix.ps1
 ```
 
+### MSIX 用 Python の互換性チェック
+
+`scripts/windows/msix-python.ps1` は、`download-packaging-tools.ps1` と
+`install-nuitka.ps1` が共有するヘルパースクリプトです。MSIX パッケージングで
+必要な「Windows x64 上の 64-bit CPython 3.14」であることを検証します。
+
+- `-Python py` を指定した場合（既定）は、`py -3.14-64` を使います。
+- `-Python "C:\path\to\python.exe"` のように実行ファイルを指定した場合は、
+  指定されたインタープリターを検証します。
+- CPython 3.14 の Windows 64-bit 実行環境でなければエラーを発生させ、
+  資材取得や `.venv-msix` の作成を続行しません。
+
+このスクリプトは単独でパッケージを作成したり、Python をインストールしたり
+しません。環境の検証と、各スクリプトへ渡す Python ランチャー引数の提供に
+限定されています。
+
 既定では `py -3.14-64` を使います。Python ランチャーを使わない場合、取得時と導入時に `-Python "C:\path\to\python.exe"` を指定してください。オフライン導入ではローカル wheel のみを使用し、ビルドでは MSVC と取得済み Dependency Walker を使います。旧バージョンの資材や仮想環境を使用している場合、またはプロジェクトや依存関係を変更した場合は、新しい空の `-DownloadRoot` に資材を取得し直してから導入してください。取得済み wheel との混在を防ぐため、空でない wheel ディレクトリには取得できません。wheel の依存関係は取得時に解決され、`uv.lock` に固定された開発環境とは別です。
 
 MSIX を署名せずに作る場合はここまでで完了です。署名する場合は、証明書プロバイダーから取得した PFX をローカルに安全に保存し、パスワードを環境変数に設定して署名スクリプトを実行します。秘密鍵や PFX をリポジトリへコミットしないでください。
