@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+
+cd "$(dirname "$0")/.."
+
+python -m sphinx -W -b html docs docs/_build/html
+python -m sphinx -W -b latex docs docs/_build/latex
+make -C docs/_build/latex LATEXMKOPTS="-silent" all-pdf
+cp docs/_build/latex/sample-app-template.pdf docs/_build/html/sample-app-template.pdf
