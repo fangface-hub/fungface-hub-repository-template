@@ -1,6 +1,6 @@
 # fungface-hub repository template
 
-Python アプリケーション向けのテンプレートです。`uv` による依存関係管理、wheel のビルドと PyPI/TestPyPI 公開、Nuitka による Windows 実行ファイル作成、MSIX パッケージとコード署名の例を含みます。GitHub Actions から実行する処理は `scripts/` にまとめており、同じコマンドをローカルでも実行できます。ここにある名前、Publisher、バージョン、署名設定はすべてサンプル値です。利用時にプロジェクト固有の値へ置き換えてください。
+Python アプリケーション向けのテンプレートです。`uv` による依存関係管理、wheel のビルドと PyPI/TestPyPI 公開、Nuitka による Windows 実行ファイル作成、MSIX パッケージとコード署名の例を含みます。ビルドやテストのコマンドは `scripts/` にまとめており、ローカルでも実行できます。ここにある名前、Publisher、バージョン、署名設定はすべてサンプル値です。利用時にプロジェクト固有の値へ置き換えてください。
 
 ## ディレクトリ構成
 
@@ -52,7 +52,9 @@ print(greeting())
 
 ## API ドキュメント
 
-GitHub Release の公開時に、リリースタグのソースから Sphinx で HTML と PDF を生成し、GitHub Pages に公開します。リポジトリの Settings > Pages で Source を **GitHub Actions** に設定してください。`pyproject.toml` の `[project.urls]` に設定した Documentation URL は、パッケージ公開時に PyPI のプロジェクトページに表示されます。テンプレートを利用する際はこの URL と `docs/conf.py`、`docs/index.rst` のプロジェクト名や公開 API を変更してください。
+[API ドキュメント](https://fangface-hub.github.io/fungface-hub-repository-template/)では、公開 API のリファレンスを参照でき、PDF もダウンロードできます。
+
+GitHub Release の公開時に、リリースタグのソースから Sphinx で HTML と PDF を生成し、GitHub Pages に公開します。`API documentation` ワークフローは手動でも実行できます。リポジトリの Settings > Pages で Source を **GitHub Actions** に設定してください。`pyproject.toml` の `[project.urls]` に設定した Documentation URL は、パッケージ公開時に PyPI のプロジェクトページに表示されます。テンプレートを利用する際は README と `pyproject.toml` の URL、`docs/conf.py` と `docs/index.rst` のプロジェクト名や公開 API を変更してください。
 
 ローカルでビルドするには uv、latexmk、および TeX Live の LaTeX パッケージとフォントを用意します。Linux / macOS では make も必要です。Linux / macOS では `bash docs/build.sh`、Windows では `./docs/build.ps1` を実行してください。Sphinx は `pyproject.toml` の `docs` 依存グループから uv が導入します。HTML と PDF は `docs/_build/html/` に出力されます。
 
@@ -70,16 +72,9 @@ Windows では PowerShell から実行します。
 ./scripts/windows/build-wheel.ps1
 ```
 
-TestPyPI へ公開する場合は TestPyPI の API token を環境変数として渡します。PyPI 公開は引数を明示して実行します。
+Actions の `Publish Python package` は手動起動のみです。`testpypi` または `pypi` を選択すると、wheel をビルドし、対応する GitHub Environment を使って Trusted Publishing（OIDC）で公開します。API トークンや GitHub Secrets は不要です。
 
-```sh
-export UV_PUBLISH_TOKEN="pypi-<your-test-token>"
-bash scripts/publish.sh testpypi
-# 本番公開:
-bash scripts/publish.sh pypi
-```
-
-`scripts/publish.sh` は引数省略時に TestPyPI を選択します。Actions の `Publish Python package` は手動起動のみで、GitHub Environment の `testpypi` または `pypi` に `UV_PUBLISH_TOKEN` を登録してください。TestPyPI と PyPI にはそれぞれ別の token / environment を使い、本番環境には承認ルールを設定することを推奨します。ビルドした wheel は `dist/wheels/` に出力されます。
+事前に [TestPyPI](https://test.pypi.org/) と [PyPI](https://pypi.org/) のそれぞれで、対象プロジェクトの Trusted Publisher を登録してください。未公開プロジェクトでは pending publisher を登録します。GitHub の所有者名、リポジトリ名、ワークフローファイル名 `publish.yml`、環境名（TestPyPI は `testpypi`、PyPI は `pypi`）を指定します。テンプレートから作成したリポジトリでは、その所有者名とリポジトリ名を登録してください。詳細は [Trusted Publisher の登録手順](https://docs.pypi.org/trusted-publishers/adding-a-publisher/)を参照してください。本番用の GitHub Environment `pypi` には承認ルールを設定することを推奨します。ローカルでビルドした wheel は `dist/wheels/` に出力されます。
 
 ## Windows MSIX と署名
 
