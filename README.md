@@ -54,7 +54,7 @@ print(greeting())
 
 GitHub Release の公開時に、リリースタグのソースから Sphinx で HTML と PDF を生成し、GitHub Pages に公開します。リポジトリの Settings > Pages で Source を **GitHub Actions** に設定してください。`pyproject.toml` の `[project.urls]` に設定した Documentation URL は、パッケージ公開時に PyPI のプロジェクトページに表示されます。テンプレートを利用する際はこの URL と `docs/conf.py`、`docs/index.rst` のプロジェクト名や公開 API を変更してください。
 
-ローカルでビルドするには `python -m pip install -r docs/requirements.txt` で Sphinx を導入し、latexmk、make、TeX Live の LaTeX パッケージとフォントを用意してから `sh docs/build.sh` を実行します。HTML と PDF は `docs/_build/html/` に出力されます。
+ローカルでビルドするには uv、latexmk、および TeX Live の LaTeX パッケージとフォントを用意します。Linux / macOS では make も必要です。Linux / macOS では `bash docs/build.sh`、Windows では `./docs/build.ps1` を実行してください。Sphinx は `pyproject.toml` の `docs` 依存グループから uv が導入します。HTML と PDF は `docs/_build/html/` に出力されます。
 
 ## wheel のビルドと公開
 
