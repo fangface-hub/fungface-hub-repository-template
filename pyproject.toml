@@ -15,6 +15,7 @@ Documentation = "https://fangface-hub.github.io/fungface-hub-repository-template
 
 [dependency-groups]
 dev = ["pytest>=8.3.5"]
+docs = ["sphinx==8.2.3"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/sample_app_template"]
