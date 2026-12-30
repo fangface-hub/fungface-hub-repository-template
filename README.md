@@ -56,7 +56,30 @@ print(greeting())
 
 GitHub Release の公開時に、リリースタグのソースから Sphinx で HTML と PDF を生成し、GitHub Pages に公開します。`API documentation` ワークフローは手動でも実行できます。リポジトリの Settings > Pages で Source を **GitHub Actions** に設定してください。`pyproject.toml` の `[project.urls]` に設定した Documentation URL は、パッケージ公開時に PyPI のプロジェクトページに表示されます。テンプレートを利用する際は README と `pyproject.toml` の URL、`docs/conf.py` と `docs/index.rst` のプロジェクト名や公開 API を変更してください。
 
-ローカルでビルドするには uv、latexmk、および TeX Live の LaTeX パッケージとフォントを用意します。Linux / macOS では make も必要です。Linux / macOS では `bash docs/build.sh`、Windows では `./docs/build.ps1` を実行してください。Sphinx は `pyproject.toml` の `docs` 依存グループから uv が導入します。HTML と PDF は `docs/_build/html/` に出力されます。
+### ローカルでの生成手順
+
+1. Python 3.11 以降、`uv`、`latexmk`、LaTeX パッケージとフォントを用意します。Linux / macOS では `make` も必要です。例えば Ubuntu では、Python と uv に加えて次のパッケージをインストールします。
+
+   ```bash
+   sudo apt-get update
+   sudo apt-get install -y make latexmk texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended texlive-plain-generic
+   ```
+
+2. リポジトリのルートで、使用する OS のコマンドを実行します。uv が `uv.lock` と `docs` 依存グループに従って Sphinx を用意し、HTML と PDF の両方を生成します。Sphinx の警告はエラーとして扱われます。
+
+   Linux / macOS:
+
+   ```bash
+   bash docs/build.sh
+   ```
+
+   Windows（PowerShell）:
+
+   ```powershell
+   ./docs/build.ps1
+   ```
+
+3. `docs/_build/html/index.html` をブラウザーで開きます。PDF は同じディレクトリの `sample-app-template.pdf` に生成されます。
 
 ## wheel のビルドと公開
 
